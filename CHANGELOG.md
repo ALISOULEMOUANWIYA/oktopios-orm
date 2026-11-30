@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.8.0] — Booléens correctement relus
+
+### Corrigé
+- Un champ `bool` enregistré à `true`/`false` était relu comme `1`/`0` (SQLite
+  stocke les booléens en entiers). L'hydratation (`find`/`all`/`findBy`) restitue
+  désormais un **vrai booléen** d'après le type déclaré (`Type.fieldType`), donc
+  `tache.faite == true` fonctionne. Point 4.1 du rapport Oktopios Learn.
+
+---
+
 ## [0.7.0] — `Repo.update` et `Repo.removeById`
 
 ### Ajouté

@@ -380,6 +380,39 @@ if (apres == null) {{ print("gone=1") }}
 '''
 
 
+PROG_BOOL = '''use "oktopios_orm/orm.okp"
+@Entity("taches")
+class Tache {{
+    @Id var id: int
+    @Column("titre") var titre: string
+    @Column("faite") var faite: bool
+}}
+var db = "{db}"
+var schema = new Schema()
+schema.migrate(db, new Tache())
+var repo = new Repo(db, new Tache())
+var t = new Tache()
+t.titre = "A"
+t.faite = true
+repo.save(t)
+var t2 = new Tache()
+t2.titre = "B"
+t2.faite = false
+repo.save(t2)
+var a = repo.find(1)
+var b = repo.find(2)
+if (a.faite == true) {{ print("vrai=ok") }}
+if (b.faite == false) {{ print("faux=ok") }}
+'''
+
+
+def test_orm_bool_hydration(tmp_path):
+    db = str(tmp_path / "b.db").replace("\\", "/")
+    out = _run_okp(PROG_BOOL.format(db=db), tmp_path)
+    assert "vrai=ok" in out, out       # bool relu comme true (pas 1)
+    assert "faux=ok" in out, out       # bool relu comme false (pas 0)
+
+
 def test_orm_update_and_remove_by_id(tmp_path):
     db = str(tmp_path / "up.db").replace("\\", "/")
     out = _run_okp(PROG_UPDATE.format(db=db), tmp_path)

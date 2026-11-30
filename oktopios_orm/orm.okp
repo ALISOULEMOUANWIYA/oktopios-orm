@@ -271,7 +271,18 @@ class Repo {
                         if (avecRelations == true) { this.chargeM2M(obj, f, ligne) }
                     } else {
                         var col = this.schema.columnName(obj, f)
-                        Type.set(obj, f, ligne[col])
+                        var brut = ligne[col]
+                        // Reconversion : SQLite stocke les bool en 0/1 ; on
+                        // restitue un vrai booléen selon le type déclaré.
+                        if (Type.fieldType(obj, f) == "bool") {
+                            if (brut == null) {
+                                Type.set(obj, f, null)
+                            } else {
+                                Type.set(obj, f, brut != 0)
+                            }
+                        } else {
+                            Type.set(obj, f, brut)
+                        }
                     }
                 }
             }
